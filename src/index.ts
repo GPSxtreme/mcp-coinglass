@@ -9,7 +9,7 @@ import { longShortRatioTool } from "./tools/long-short-ratio.js";
 import { openInterestTool } from "./tools/open-interest.js";
 
 async function main() {
-	console.log("Initializing Coinglass MCP Server...");
+	console.error("Initializing Coinglass MCP Server...");
 
 	const server = new FastMCP({
 		name: "Coinglass MCP Server",
@@ -28,9 +28,9 @@ async function main() {
 		await server.start({
 			transportType: "stdio",
 		});
-		console.log("✅ Coinglass MCP Server started successfully over stdio.");
-		console.log("   You can now connect to it using an MCP client.");
-		console.log(
+		console.error("✅ Coinglass MCP Server started successfully over stdio.");
+		console.error("   You can now connect to it using an MCP client.");
+		console.error(
 			"   Tools: COINGLASS_OPEN_INTEREST, COINGLASS_LIQUIDATIONS_PAIR, COINGLASS_LIQUIDATIONS_COIN, COINGLASS_LONG_SHORT_RATIO, COINGLASS_FUNDING_RATE, COINGLASS_HYPERLIQUID_WHALE_ALERT, COINGLASS_HYPERLIQUID_WHALE_POSITION",
 		);
 	} catch (error) {
