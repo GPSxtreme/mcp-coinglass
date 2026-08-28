@@ -5,6 +5,7 @@ import type {
 	FundingRateEntry,
 	FundingRateSymbolItem,
 } from "../types/exchange-list.js";
+import { readOnlyCoinglassToolAnnotations } from "./annotations.js";
 
 const paramsSchema = z.object({
 	symbol: z.string().min(1).describe("Base asset symbol, e.g., BTC or BTCUSDT"),
@@ -33,6 +34,10 @@ type FundingRateEntryNormalized = {
 export const fundingRateTool = {
 	name: "COINGLASS_FUNDING_RATE",
 	description: "Get current funding rate across exchanges for a symbol",
+	annotations: {
+		...readOnlyCoinglassToolAnnotations,
+		title: "Get CoinGlass funding rates",
+	},
 	parameters: paramsSchema,
 	execute: async (params: Params) => {
 		try {

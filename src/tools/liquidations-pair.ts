@@ -2,6 +2,7 @@ import dedent from "dedent";
 import { z } from "zod";
 import { CoinglassService } from "../services/coinglass-service.js";
 import type { PairLiquidationPoint } from "../types/liquidations.js";
+import { readOnlyCoinglassToolAnnotations } from "./annotations.js";
 
 const paramsSchema = z.object({
 	exchange: z.string().min(1).describe("Futures exchange, e.g., Binance"),
@@ -40,6 +41,10 @@ type Params = z.infer<typeof paramsSchema>;
 export const liquidationsPairTool = {
 	name: "COINGLASS_LIQUIDATIONS_PAIR",
 	description: "Get liquidation history for a specific futures pair",
+	annotations: {
+		...readOnlyCoinglassToolAnnotations,
+		title: "Get CoinGlass pair liquidations",
+	},
 	parameters: paramsSchema,
 	execute: async (params: Params) => {
 		try {

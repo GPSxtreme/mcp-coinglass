@@ -4,6 +4,14 @@ dist/
 # Dependencies
 node_modules/
 
+# Local tool caches
+.chatgpt-dev-tunnel.*
+.docker-config/
+.pnpm-store/
+.tools/
+.xdg-cache/
+.xdg-data/
+
 # OS-specific
 .DS_Store
 Thumbs.db

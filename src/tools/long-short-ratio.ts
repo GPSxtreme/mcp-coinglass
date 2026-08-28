@@ -3,6 +3,7 @@ import dedent from "dedent";
 import { z } from "zod";
 import { CoinglassService } from "../services/coinglass-service.js";
 import type { GlobalAccountRatioPoint } from "../types/long-short-ratio.js";
+import { readOnlyCoinglassToolAnnotations } from "./annotations.js";
 
 const paramsSchema = z.object({
 	symbol: z.string().min(1).describe("Trading pair, e.g., BTCUSDT or BTC"),
@@ -27,6 +28,10 @@ export const longShortRatioTool = {
 	name: "COINGLASS_LONG_SHORT_RATIO",
 	description:
 		"Get global account long/short ratio history snapshot for a symbol",
+	annotations: {
+		...readOnlyCoinglassToolAnnotations,
+		title: "Get CoinGlass long/short ratio",
+	},
 	parameters: paramsSchema,
 	execute: async (params: Params) => {
 		try {
