@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - feat/**
+      - feature/**
   workflow_dispatch: {}
 
 permissions:
@@ -47,7 +49,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=latest
+            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=short
 
       - name: Build and push Docker image
