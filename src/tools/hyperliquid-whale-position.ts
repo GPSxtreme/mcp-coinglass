@@ -2,6 +2,7 @@ import dedent from "dedent";
 import { z } from "zod";
 import { CoinglassService } from "../services/coinglass-service.js";
 import type { HyperliquidWhalePositionItem } from "../types/hyperliquid.js";
+import { readOnlyCoinglassToolAnnotations } from "./annotations.js";
 
 const paramsSchema = z.object({
 	prettyFormat: z
@@ -18,6 +19,10 @@ type Params = z.infer<typeof paramsSchema>;
 export const hyperliquidWhalePositionTool = {
 	name: "COINGLASS_HYPERLIQUID_WHALE_POSITION",
 	description: "Get Hyperliquid whale positions (value over $1M)",
+	annotations: {
+		...readOnlyCoinglassToolAnnotations,
+		title: "Get Hyperliquid whale positions",
+	},
 	parameters: paramsSchema,
 	execute: async (params: Params) => {
 		try {

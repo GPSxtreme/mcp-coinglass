@@ -2,6 +2,7 @@
 import dedent from "dedent";
 import { z } from "zod";
 import { CoinglassService } from "../services/coinglass-service.js";
+import { readOnlyCoinglassToolAnnotations } from "./annotations.js";
 
 const paramsSchema = z.object({
 	symbol: z.string().min(1).describe("Base asset symbol, e.g., BTC or BTCUSDT"),
@@ -26,6 +27,10 @@ export const openInterestTool = {
 	name: "COINGLASS_OPEN_INTEREST",
 	description:
 		"Get open interest exchange list and optional OI history for a symbol",
+	annotations: {
+		...readOnlyCoinglassToolAnnotations,
+		title: "Get CoinGlass open interest",
+	},
 	parameters: paramsSchema,
 	execute: async (params: Params) => {
 		try {

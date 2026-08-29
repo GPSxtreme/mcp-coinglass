@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.git
+.github
+.husky
+.pnpm-store
+.tools
+.xdg-cache
+.xdg-data
+npm-debug.log
+pnpm-debug.log

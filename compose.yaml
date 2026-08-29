@@ -1,0 +1,28 @@
+services:
+  mcp-coinglass:
+    build:
+      context: .
+    image: mcp-coinglass:local
+    container_name: mcp-coinglass-local
+    env_file:
+      - .env
+    environment:
+      MCP_TRANSPORT: httpStream
+      MCP_HTTP_ENDPOINT: ${MCP_HTTP_ENDPOINT:-/mcp}
+      MCP_STATELESS: ${MCP_STATELESS:-false}
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

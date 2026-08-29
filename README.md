@@ -48,7 +48,7 @@ pnpm add -g mcp-coinglass
 ```bash
 pnpm install
 pnpm run build
-pnpm run start
+pnpm run start:stdio
 ```
 
 4) For testing and development purposes use mcp inspector
@@ -56,7 +56,7 @@ pnpm run start
 ```bash
 # in the project root run,
 pnpm run build
-npx @modelcontextprotocol/inspector node dist/index.js
+pnpm run inspect:stdio
 ```
 
 ## Configuration (Environment Variables)
@@ -70,15 +70,148 @@ Create a .env file (or configure env in your MCP client) with:
 
 ```bash
 COINGLASS_API_KEY=your_api_key_here
+COINGLASS_API_BASE_URL=https://open-api-v4.coinglass.com
+COINGLASS_API_RATE_LIMIT=250
+
+MCP_TRANSPORT=httpStream
+MCP_HTTP_ENDPOINT=/mcp
+MCP_STATELESS=false
+HOST=127.0.0.1
+PORT=3000
 ```
 
 An .env.sample file is included as a reference; copy it to .env and fill in your key.
 
 **NOTE: All the available tools require an upgraded coinglass api plan to work**
 
+## ChatGPT Desktop Local MCP
+
+ChatGPT desktop can connect to local MCP servers without exposing them to the internet. Use either stdio, where the desktop app starts this server as a local process, or streamable HTTP on `127.0.0.1`.
+
+For stdio:
+
+```bash
+pnpm install
+pnpm run build
+```
+
+In ChatGPT desktop, open Settings, select MCP servers, and add a stdio server:
+
+```text
+Name: CoinGlass MCP
+Command: bash
+Arguments: -lc "cd /absolute/path/to/mcp-coinglass && node dist/index.js --stdio"
+```
+
+Set `COINGLASS_API_KEY` in `.env` in this repository, or pass it as an environment variable in the MCP server configuration.
+
+For local streamable HTTP:
+
+```bash
+pnpm install
+pnpm run build
+pnpm run start:http
+```
+
+Then add a streamable HTTP server in ChatGPT desktop with:
+
+```text
+http://127.0.0.1:3000/mcp
+```
+
+Keep the HTTP server running while testing. In the ChatGPT composer, type `/mcp` to view connected servers.
+
+## ChatGPT Web/Plugin Developer Mode
+
+ChatGPT web/plugin developer mode cannot read local Codex MCP configuration files. For web/plugin testing, run this server over streamable HTTP and expose it through a public HTTPS tunnel or Secure MCP Tunnel.
+
+The easiest local smoke-test path is the bundled helper script:
+
+```bash
+pnpm run dev:chatgpt
+```
+
+The script loads `.env`, builds the server, starts streamable HTTP on port 3000, opens a Cloudflare quick tunnel, and prints the HTTPS `/mcp` URL to use in ChatGPT web/plugin developer mode. Keep the script running while testing.
+
+```bash
+pnpm install
+pnpm run build
+pnpm run start:http
+```
+
+The local MCP endpoint is:
+
+```text
+http://127.0.0.1:3000/mcp
+```
+
+For a public HTTPS development tunnel:
+
+```bash
+ngrok http 3000
+```
+
+Use the tunneled HTTPS URL with the `/mcp` path in ChatGPT developer mode, for example:
+
+```text
+https://example.ngrok-free.app/mcp
+```
+
+Before registering it in ChatGPT, inspect the local endpoint:
+
+```bash
+pnpm run inspect:http
+```
+
+In the inspector UI, choose Streamable HTTP and enter `http://127.0.0.1:3000/mcp`.
+
+## Docker
+
+Run locally with Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+This starts `mcp-coinglass-local` and exposes the MCP endpoint on the host at:
+
+```text
+http://127.0.0.1:3000/mcp
+```
+
+Check health:
+
+```bash
+curl http://127.0.0.1:3000/health
+```
+
+Stop it:
+
+```bash
+docker compose down
+```
+
+To build the image manually:
+
+```bash
+docker build -t mcp-coinglass:local .
+```
+
+Run the container manually with the runtime configuration from `.env`:
+
+```bash
+docker run --env-file .env -p 3000:3000 mcp-coinglass:local
+```
+
+For Docker, set `HOST=0.0.0.0` in `.env`. The MCP endpoint will be available on the host at:
+
+```text
+http://127.0.0.1:3000/mcp
+```
+
 ## Running the Server with an MCP Client
 
-MCP clients (assistants, IDE extensions) run this server as a background process. Configure your client with a server entry similar to the following.
+Stdio MCP clients (assistants, IDE extensions) run this server as a background process. Configure your client with a server entry similar to the following.
 
 Using pnpm dlx:
 
@@ -254,7 +387,13 @@ Hyperliquid Whale Positions: 6 positions (top 5 by value)
 ## Scripts
 
 - pnpm run build: Compile TypeScript to dist/ and make output executable
-- pnpm run start: Run the built server over stdio (for MCP)
+- pnpm run start: Run the built server using the configured MCP_TRANSPORT
+- pnpm run start:stdio: Run the built server over stdio
+- pnpm run start:http: Run the built server over streamable HTTP at /mcp
+- pnpm run dev:chatgpt: Run local streamable HTTP and expose it with a public development tunnel
+- pnpm run docker:start: Build and start the local Docker Compose service
+- pnpm run docker:stop: Stop the local Docker Compose service
+- pnpm run test: Build and run the automated test suite
 - pnpm run lint: Lint via Biome
 - pnpm run format: Format via Biome
 
